@@ -484,6 +484,7 @@ add.onclick = async () => {
     alert("No se pudo añadir el sello: " + error.message);
   }
   await loadCustomers();
+  await loadStats();
 };
 
 const redeem = document.createElement("button");
@@ -505,6 +506,7 @@ redeem.onclick = async () => {
   }
 
   await loadCustomers();
+  await loadStats();
 };
 
 row.append(name, count, copy, add, redeem);
