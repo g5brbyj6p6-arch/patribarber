@@ -433,7 +433,7 @@ button.secondary:hover {
 
   button.disabled = false;
 
-  if (error  !data  !data.length) {
+  if (error || !data || !data.length) {
     message.textContent = "No se pudo crear la tarjeta. Inténtalo de nuevo.";
     return;
   }
