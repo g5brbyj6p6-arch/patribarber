@@ -273,7 +273,7 @@ button.secondary {
       for (let i = 1; i <= 10; i++) {
         const stamp = document.createElement("div");
         stamp.className = "stamp" + (i <= stamps ? " filled" : "");
-        stamp.textContent = i <= stamps ? "✓" : i;
+        stamp.textContent = i <= stamps ? "✂" : "○";
         stampContainer.appendChild(stamp);
       }
 
