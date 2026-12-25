@@ -708,8 +708,20 @@ if (token) {
 }
 
     document.getElementById("loginButton").onclick = async () => {
-      showMessage("adminMessage", "Iniciando sesión...");
-      const { error } = await db.
+  showMessage("adminMessage", "Iniciando sesión...");
+
+  const { error } = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value.trim(),
+    password: document.getElementById("password").value
+  });
+
+  if (error) {
+    showMessage("adminMessage", "Error: " + error.message);
+  } else {
+    showMessage("adminMessage", "");
+    await updateAdmin();
+  }
+};
 
     document.getElementById("addCustomerButton").onclick = async () => {
       const name = document.getElementById("newName").value.trim();
