@@ -295,6 +295,7 @@ button.secondary {
   ? "✂ PREMIO DESBLOQUEADO · TU CORTE ES GRATIS"
   : "TU RECOMPENSA TE ESPERA · " + (10 - stamps) + " SELLOS RESTANTES";
 document.getElementById("reward").classList.toggle("unlocked", stamps >= 10);
+      }
     async function loadCustomers() {
       const list = document.getElementById("customerList");
       list.textContent = "Cargando clientes...";
