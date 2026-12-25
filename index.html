@@ -321,6 +321,25 @@ button.secondary:hover {
       </div>
     </div>
 
+    <div id="registerView" class="hidden">
+  <div class="panel">
+    <h2>Únete a Patri Barber</h2>
+    <p>Regístrate y consigue tu tarjeta de fidelidad digital.</p>
+
+    <input
+      id="registerName"
+      type="text"
+      placeholder="Escribe tu nombre"
+      maxlength="50"
+    >
+
+    <button id="registerButton" onclick="registerCustomer()">
+      Crear mi tarjeta
+    </button>
+
+    <div id="registerMessage" class="message"></div>
+  </div>
+</div>
     <div id="adminView" class="hidden">
       <div class="panel">
         <h2>Panel de administración</h2>
@@ -394,6 +413,35 @@ button.secondary:hover {
     function showMessage(id, message) {
       document.getElementById(id).textContent = message;
     }
+
+    async function registerCustomer() {
+  const name = document.getElementById("registerName").value.trim();
+  const message = document.getElementById("registerMessage");
+  const button = document.getElementById("registerButton");
+
+  if (name.length < 2) {
+    message.textContent = "Escribe un nombre válido.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Creando tu tarjeta...";
+
+  const { data, error } = await db.rpc("register_customer", {
+    p_name: name
+  });
+
+  button.disabled = false;
+
+  if (error  !data  !data.length) {
+    message.textContent = "No se pudo crear la tarjeta. Inténtalo de nuevo.";
+    return;
+  }
+
+  const token = data[0].customer_token;
+
+  window.location.href = window.location.pathname + "?card=" + token;
+}
 
     async function loadCard() {
       cardView.classList.remove("hidden");
@@ -620,7 +668,13 @@ row.appendChild(deleteButton);
 
     if (token) {
       loadCard();
-    } else {
+    } 
+    const registerMode = params.get("register");
+
+if (registerMode === "true") {
+  document.getElementById("registerView").classList.remove("hidden");
+}
+    else {
       adminView.classList.remove("hidden");
       updateAdmin();
     }
