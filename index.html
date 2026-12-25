@@ -184,6 +184,36 @@ h2 {
     0 3px 8px #25252206;
 }
 
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+  margin-bottom: 24px;
+}
+
+.stat-box {
+  background: #eeeadc;
+  border: 1px solid #ded8c8;
+  border-radius: 15px;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.stat-box span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #777468;
+}
+
+.stat-box strong {
+  font-size: 27px;
+  color: #292a27;
+}
+    
 input,
 button {
   width: 100%;
@@ -294,6 +324,27 @@ button.secondary:hover {
     <div id="adminView" class="hidden">
       <div class="panel">
         <h2>Panel de administración</h2>
+        <div class="stats-grid">
+  <div class="stat-box">
+    <span>CLIENTES</span>
+    <strong id="statCustomers">0</strong>
+  </div>
+
+  <div class="stat-box">
+    <span>CORTES REGISTRADOS</span>
+    <strong id="statCuts">0</strong>
+  </div>
+
+  <div class="stat-box">
+    <span>PREMIOS CANJEADOS</span>
+    <strong id="statRewards">0</strong>
+  </div>
+
+  <div class="stat-box">
+    <span>PREMIOS DISPONIBLES</span>
+    <strong id="statReady">0</strong>
+  </div>
+</div>
         <div id="loginForm">
           <p>Inicia sesión para gestionar tus tarjetas.</p>
           <input id="email" type="email" placeholder="Tu correo electrónico">
