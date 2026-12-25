@@ -122,6 +122,12 @@ h2 {
   letter-spacing: 0.4px;
   transition: all 0.3s ease;
 }
+    .reward.unlocked {
+  background: #292a27;
+  color: #faf8f1;
+  border-color: #292a27;
+  box-shadow: 0 6px 18px #292a2725;
+}
 
 .small {
   font-size: 11px;
@@ -288,7 +294,7 @@ button.secondary {
         stamps >= 10
   ? "✂ PREMIO DESBLOQUEADO · TU CORTE ES GRATIS"
   : "TU RECOMPENSA TE ESPERA · " + (10 - stamps) + " SELLOS RESTANTES";
-
+document.getElementById("reward").classList.toggle("unlocked", stamps >= 10);
     async function loadCustomers() {
       const list = document.getElementById("customerList");
       list.textContent = "Cargando clientes...";
