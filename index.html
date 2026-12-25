@@ -336,6 +336,9 @@ button.secondary:hover {
     <div id="clientForm" class="hidden">
       <h3 id="clientFormTitle"></h3>
 
+      <input id="clientName" type="text"
+  placeholder="Tu nombre"
+  maxlength="50">
       <input id="clientEmail" type="email"
         placeholder="Correo electrónico">
 
@@ -514,6 +517,137 @@ async function registerCustomer() {
 }
 
 
+function showClientForm(mode) {
+  const form = document.getElementById("clientForm");
+  const nameInput = document.getElementById("clientName");
+
+  form.classList.remove("hidden");
+
+  if (mode === "register") {
+    document.getElementById("clientFormTitle").textContent =
+      "CREAR MI CUENTA";
+    nameInput.classList.remove("hidden");
+    document.getElementById("clientSubmit").textContent =
+      "CREAR CUENTA";
+  } else {
+    document.getElementById("clientFormTitle").textContent =
+      "INICIAR SESIÓN";
+    nameInput.classList.add("hidden");
+    document.getElementById("clientSubmit").textContent =
+      "ENTRAR";
+  }
+
+  document.getElementById("clientMessage").textContent = "";
+  window.clientAuthMode = mode;
+}
+
+async function submitClientAuth() {
+  const mode = window.clientAuthMode;
+  const name = document.getElementById("clientName").value.trim();
+  const email = document.getElementById("clientEmail").value.trim();
+  const password = document.getElementById("clientPassword").value;
+  const message = document.getElementById("clientMessage");
+  const button = document.getElementById("clientSubmit");
+
+  if (mode === "register" && (name.length < 2 || name.length > 50)) {
+    message.textContent = "Escribe un nombre válido.";
+    return;
+  }
+
+  if (!email || password.length < 6) {
+    message.textContent = "Comprueba tu correo y contraseña.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Un momento...";
+
+  let result;
+
+  if (mode === "register") {
+    result = await db.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: { display_name: name }
+      }
+    });
+  } else {
+    result = await db.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+  }
+
+  button.disabled = false;
+
+  if (result.error) {
+    message.textContent = result.error.message;
+    return;
+  }
+
+  if (mode === "register" && !result.data.session) {
+    message.textContent =
+      "Cuenta creada. Confirma tu correo para poder iniciar sesión.";
+    return;
+  }
+
+  await loadMyCard();
+}
+
+async function loadMyCard() {
+  const { data, error } = await db.rpc("get_my_customer_card");
+
+  if (error || !data || !data.length) {
+    document.getElementById("clientMessage").textContent =
+      "No se ha encontrado tu tarjeta. Contacta con Patri Barber.";
+    return;
+  }
+
+  const customer = data[0];
+  const stamps = customer.stamps;
+
+  document.getElementById("homeView").classList.add("hidden");
+  document.getElementById("adminView").classList.add("hidden");
+  document.getElementById("registerView").classList.add("hidden");
+
+  cardView.classList.remove("hidden");
+
+  document.getElementById("customerName").textContent =
+    customer.display_name;
+
+  const { data: userData } = await db.auth.getUser();
+
+  document.getElementById("memberId").textContent =
+    "CLIENTE PB-" + userData.user.id.substring(0, 6).toUpperCase();
+
+  const stampContainer = document.getElementById("stamps");
+  stampContainer.innerHTML = "";
+
+  for (let i = 1; i <= 10; i++) {
+    const stamp = document.createElement("div");
+    stamp.className = "stamp" + (i <= stamps ? " filled" : "");
+    stamp.textContent = i <= stamps ? "✂" : String(i).padStart(2, "0");
+    stampContainer.appendChild(stamp);
+  }
+
+  document.getElementById("progress").textContent =
+    stamps + " de 10 sellos completados";
+
+  document.getElementById("barFill").style.width =
+    (stamps * 10) + "%";
+
+  document.getElementById("reward").textContent =
+    stamps >= 10
+      ? "✂ PREMIO DESBLOQUEADO · TU CORTE ES GRATIS"
+      : "TU RECOMPENSA TE ESPERA · " + (10 - stamps) + " SELLOS RESTANTES";
+
+  document.getElementById("reward").classList.toggle(
+    "unlocked",
+    stamps >= 10
+  );
+}
+    
     async function loadCard() {
       cardView.classList.remove("hidden");
       const { data, error } = await db.rpc("get_customer_card", {
@@ -767,27 +901,38 @@ const registerMode = params.get("register");
 
 const access = params.get("access");
 
-if (token) {
-  document.getElementById("homeView").classList.add("hidden");
-  document.getElementById("adminView").classList.add("hidden");
-  document.getElementById("registerView").classList.add("hidden");
-  loadCard();
+async function startApp() {
+  if (token) {
+    document.getElementById("homeView").classList.add("hidden");
+    document.getElementById("adminView").classList.add("hidden");
+    document.getElementById("registerView").classList.add("hidden");
+    loadCard();
 
-} else if (registerMode === "true") {
-  document.getElementById("homeView").classList.add("hidden");
-  document.getElementById("registerView").classList.remove("hidden");
-  document.getElementById("adminView").classList.add("hidden");
+  } else if (registerMode === "true") {
+    document.getElementById("homeView").classList.add("hidden");
+    document.getElementById("registerView").classList.remove("hidden");
+    document.getElementById("adminView").classList.add("hidden");
 
-} else if (access === "admin") {
-  document.getElementById("homeView").classList.add("hidden");
-  document.getElementById("adminView").classList.remove("hidden");
-  updateAdmin();
+  } else if (access === "admin") {
+    document.getElementById("homeView").classList.add("hidden");
+    document.getElementById("adminView").classList.remove("hidden");
+    updateAdmin();
 
-} else {
-  document.getElementById("adminView").classList.add("hidden");
-  document.getElementById("registerView").classList.add("hidden");
-  document.getElementById("homeView").classList.remove("hidden");
+  } else {
+    document.getElementById("adminView").classList.add("hidden");
+    document.getElementById("registerView").classList.add("hidden");
+
+    const { data } = await db.auth.getSession();
+
+    if (data.session) {
+      await loadMyCard();
+    } else {
+      document.getElementById("homeView").classList.remove("hidden");
+    }
+  }
 }
+
+startApp();
 
 
     document.getElementById("loginButton").onclick = async () => {
