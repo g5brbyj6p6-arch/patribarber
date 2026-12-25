@@ -357,6 +357,12 @@ button.secondary:hover {
           <button id="addCustomerButton">Crear tarjeta</button>
           <div id="newCustomerMessage" class="message"></div>
           <h3>Mis clientes</h3>
+          <input
+  id="customerSearch"
+  type="text"
+  placeholder="Buscar cliente por nombre..."
+  oninput=loadCustomers()"
+>
           <div id="customerList">Cargando...</div>
 
 <div class="panel">
@@ -447,7 +453,11 @@ document.getElementById("reward").classList.toggle("unlocked", stamps >= 10);
         return;
       }
 
-      data.forEach(customer => {
+      const searchTerm = document.getElementById("customerSearch").value.toLowerCase();
+
+data
+  .filter(customer => customer.display_name.toLowerCase().includes(searchTerm))
+  .forEach(customer => {
         const row = document.createElement("div");
         row.className = "customer-row";
 
