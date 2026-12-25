@@ -66,9 +66,10 @@ h2 {
 
 .stamps {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 13px;
-  margin: 32px 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+  margin: 30px 4px;
+  max-width: 100%;
 }
 
 .stamp {
