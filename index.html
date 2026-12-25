@@ -668,17 +668,21 @@ row.appendChild(deleteButton);
       }; 
     
       async function updateAdmin() {
-      const { data: { session } } = await db.auth.getSession();
-      document.getElementById("loginForm").classList.toggle("hidden", !!session);
-      document.getElementById("adminPanel").classList.toggle("hidden", !session);
+  const { data: { session } } = await db.auth.getSession();
 
-      if (session) {
-  await loadCustomers();
-  await loadActivityHistory();
-  await loadStats();
-}}
+  document.getElementById("loginForm").classList.toggle("hidden", !!session);
+  document.getElementById("adminPanel").classList.toggle("hidden", !session);
 
-   if (token) {
+  if (session) {
+    await loadCustomers();
+    await loadActivityHistory();
+    await loadStats();
+  }
+}
+
+const registerMode = params.get("register");
+
+if (token) {
   document.getElementById("adminView").classList.add("hidden");
   document.getElementById("registerView").classList.add("hidden");
   loadCard();
