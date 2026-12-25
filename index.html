@@ -665,8 +665,8 @@ row.appendChild(deleteButton);
       } else {
         showMessage("adminMessage", "");
         await updateAdmin();
-      }
-    };  async function updateAdmin() {
+      };  
+      async function updateAdmin() {
       const { data: { session } } = await db.auth.getSession();
       document.getElementById("loginForm").classList.toggle("hidden", !!session);
       document.getElementById("adminPanel").classList.toggle("hidden", !session);
