@@ -314,21 +314,43 @@ button.secondary:hover {
 <body>
   <div class="container">
     
+
 <div id="homeView" class="hidden">
   <div class="panel" style="text-align:center; padding:35px 20px;">
     <h1 style="font-size:42px; letter-spacing:4px;">PB</h1>
     <h2>PATRI BARBER</h2>
     <p>Tu barbería, tu fidelidad.</p>
 
-    <button onclick="window.location.href='?access=client'">
-      MI TARJETA
+    <button onclick="showClientForm('register')">
+      CREAR MI CUENTA
+    </button>
+
+    <button onclick="showClientForm('login')">
+      INICIAR SESIÓN
     </button>
 
     <button onclick="window.location.href='?access=admin'">
       ADMINISTRACIÓN
     </button>
+
+    <div id="clientForm" class="hidden">
+      <h3 id="clientFormTitle"></h3>
+
+      <input id="clientEmail" type="email"
+        placeholder="Correo electrónico">
+
+      <input id="clientPassword" type="password"
+        placeholder="Contraseña">
+
+      <button id="clientSubmit" onclick="submitClientAuth()">
+        CONTINUAR
+      </button>
+
+      <div id="clientMessage" class="message"></div>
+    </div>
   </div>
 </div>
+
 
     <div id="cardView" class="hidden">
       <div class="card">
