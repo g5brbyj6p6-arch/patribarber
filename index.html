@@ -283,9 +283,8 @@ button.secondary {
 
       document.getElementById("reward").textContent =
         stamps >= 10
-          ? "¡ENHORABUENA! 🎉 TU PRÓXIMO CORTE ES GRATIS"
-          : "Completa los 10 sellos y consigue un corte GRATIS.";
-    }
+  ? "✂ PREMIO DESBLOQUEADO · TU CORTE ES GRATIS"
+  : "TU RECOMPENSA TE ESPERA · " + (10 - stamps) + " SELLOS RESTANTES";
 
     async function loadCustomers() {
       const list = document.getElementById("customerList");
