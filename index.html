@@ -550,6 +550,23 @@ row.append(name, count, copy, add, redeem);
     history.appendChild(entry);
   });
 }
+    async function loadStats() {
+  const { data, error } = await db.rpc("admin_get_stats");
+
+  if (error) {
+    console.error("Error al cargar estadísticas:", error.message);
+    return;
+  }
+
+  if (!data || data.length === 0) return;
+
+  const stats = data[0];
+
+  document.getElementById("statCustomers").textContent = stats.total_customers;
+  document.getElementById("statCuts").textContent = stats.total_cuts;
+  document.getElementById("statRewards").textContent = stats.rewards_redeemed;
+  document.getElementById("statReady").textContent = stats.customers_ready;
+}
     async function updateAdmin() {
       const { data: { session } } = await db.auth.getSession();
       document.getElementById("loginForm").classList.toggle("hidden", !!session);
@@ -558,6 +575,7 @@ row.append(name, count, copy, add, redeem);
       if (session) {
   await loadCustomers();
   await loadActivityHistory();
+  await loadStats();
 }}
 
     if (token) {
