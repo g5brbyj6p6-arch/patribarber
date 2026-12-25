@@ -176,19 +176,42 @@ h2 {
 .panel {
   background: #faf8f1;
   border: 1px solid #e3dfd2;
-  border-radius: 18px;
-  padding: 24px;
-  margin-top: 20px;
-  box-shadow: 0 8px 25px #2525220d;
+  border-radius: 22px;
+  padding: 28px 24px;
+  margin-top: 24px;
+  box-shadow:
+    0 14px 35px #25252210,
+    0 3px 8px #25252206;
 }
 
 input,
 button {
   width: 100%;
-  padding: 14px;
-  border-radius: 10px;
+  padding: 15px;
+  border-radius: 12px;
   font-size: 14px;
+  font-weight: 700;
   margin-top: 10px;
+  border: none;
+  background: #292a27;
+  color: #faf8f1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background: #41423e;
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
 }
 
 input {
@@ -218,12 +241,21 @@ button:hover {
 button.secondary {
   background: #e9e5d9;
   color: #292a27;
+  border: 1px solid #d8d1bd;
+  font-weight: 700;
+}
+
+button.secondary:hover {
+  background: #ded8c9;
 }
 
 .customer-row {
   border-top: 1px solid #e3dfd2;
-  padding: 16px 0;
+  padding: 20px 0;
   overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .customer-row button {
@@ -247,7 +279,7 @@ button.secondary {
     <div id="cardView" class="hidden">
       <div class="card">
         <div class="brand">@patribarberr <span>✂</span></div>
-        <h1>Patricio Xu</h1>
+        <h1>PATRICIO XU</h1>
         <div class="subtitle">TARJETA DE FIDELIDAD</div>
         <div id="customerName" class="customer"></div>
         <div id="memberId" class="member"></div>
@@ -255,7 +287,7 @@ button.secondary {
         <div id="progress" class="progress"></div>
         <div class="bar"><div id="barFill" class="bar-fill"></div></div>
         <div id="reward" class="reward"></div>
-        <div class="small">Gracias por confiar en Patri Barber.</div>
+        <div class="small">Gracias por confiar en el proceso.</div>
       </div>
     </div>
 
