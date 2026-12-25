@@ -656,10 +656,19 @@ row.appendChild(deleteButton);
   document.getElementById("statReady").textContent = stats.customers_ready;
 }
   document.getElementById("loginButton").addEventListener("click", async () => {
+  document.getElementById("loginButton").addEventListener("click", async () => {
   const { data, error } = await db.auth.signInWithPassword({
     email: document.getElementById("email").value.trim(),
     password: document.getElementById("password").value
   });
+
+  if (error) {
+    showMessage("adminMessage", "Error: " + error.message);
+  } else {
+    showMessage("adminMessage", "");
+    await updateAdmin();
+  }
+});
 
   if (error) {
     showMessage("adminMessage", "Error: " + error.message);
