@@ -462,13 +462,53 @@ row.append(name, count, copy, add, redeem);
       });
     }
 
+   async function loadActivityHistory() {
+  const history = document.getElementById("activityHistory");
+  history.textContent = "Cargando historial...";
+
+  const { data, error } = await db.rpc("admin_get_customer_activity");
+
+  if (error) {
+    history.textContent = "Error al cargar historial: " + error.message;
+    return;
+  }
+
+  history.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    history.textContent = "Todavía no hay movimientos.";
+    return;
+  }
+
+  data.forEach(item => {
+    const entry = document.createElement("div");
+    entry.className = "customer-row";
+
+    const name = document.createElement("strong");
+    name.textContent = item.customer_name;
+
+    const action = document.createElement("div");
+    action.textContent = item.activity === "stamp_added"
+      ? "✂ Sello añadido"
+      : "🎁 Corte gratis canjeado";
+
+    const date = document.createElement("small");
+    date.textContent = new Date(item.activity_date).toLocaleString("es-ES");
+
+    entry.append(name, action, date);
+    history.appendChild(entry);
+  });
+}
+    
     async function updateAdmin() {
       const { data: { session } } = await db.auth.getSession();
       document.getElementById("loginForm").classList.toggle("hidden", !!session);
       document.getElementById("adminPanel").classList.toggle("hidden", !session);
 
-      if (session) await loadCustomers();
-    }
+      if (session) {
+  await loadCustomers();
+  await loadActivityHistory();
+}
 
     if (token) {
       loadCard();
