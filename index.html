@@ -7,84 +7,193 @@
   <title>Patri Barber | Tarjeta de fidelidad</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px 16px;
-      background: #252522;
-      color: #252522;
-      font-family: Arial, sans-serif;
-    }
-    .container { max-width: 460px; margin: 30px auto; }
-    .card {
-      background: #f1e4b9;
-      border-radius: 22px;
-      padding: 28px 22px;
-      box-shadow: 0 12px 35px #0005;
-    }
-    h1 { margin: 0; font-size: 30px; letter-spacing: 1px; }
-    .subtitle { margin: 7px 0 25px; color: #625e51; }
-    .customer { font-size: 22px; font-weight: bold; }
-    .member { font-size: 12px; color: #625e51; margin-top: 5px; }
-    .stamps {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-      margin: 28px 0;
-    }
-    .stamp {
-      aspect-ratio: 1;
-      border: 2px solid #252522;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      font-size: 19px;
-    }
-    .stamp.filled { background: #252522; color: #f1e4b9; }
-    .progress { font-weight: bold; margin-bottom: 12px; }
-    .bar { height: 9px; background: #d3c69d; border-radius: 20px; overflow: hidden; }
-    .bar-fill { height: 100%; background: #252522; width: 0%; }
-    .reward {
-      margin-top: 24px;
-      padding: 17px;
-      background: #fffdf6;
-      border-radius: 14px;
-      text-align: center;
-      font-weight: bold;
-    }
-    .small { font-size: 12px; color: #625e51; text-align: center; margin-top: 20px; }
-    .panel {
-      background: #fffdf6;
-      border-radius: 18px;
-      padding: 22px;
-      margin-top: 20px;
-    }
-    input, button {
-      width: 100%;
-      padding: 13px;
-      border-radius: 9px;
-      font-size: 15px;
-      margin-top: 10px;
-    }
-    input { border: 1px solid #ccc; }
-    button {
-      border: 0;
-      background: #252522;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button.secondary { background: #e8dfc7; color: #252522; }
-    .customer-row {
-      border-top: 1px solid #ddd;
-      padding: 13px 0;
-      overflow-wrap: anywhere;
-    }
-    .customer-row button { margin-top: 7px; }
-    .hidden { display: none; }
-    .message { font-size: 13px; margin-top: 12px; overflow-wrap: anywhere; }
+  * {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 28px 16px;
+  background: #e9e7e0;
+  color: #292a27;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+  max-width: 460px;
+  margin: 35px auto;
+}
+
+.card {
+  background: #faf8f1;
+  border: 1px solid #e3dfd2;
+  border-radius: 20px;
+  padding: 30px 24px;
+  box-shadow: 0 12px 35px #25252212;
+}
+
+h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 22px;
+}
+
+.subtitle {
+  margin: 8px 0 32px;
+  color: #858174;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.customer {
+  font-size: 23px;
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+.member {
+  font-size: 12px;
+  color: #858174;
+  margin-top: 7px;
+}
+
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 13px;
+  margin: 32px 0;
+}
+
+.stamp {
+  aspect-ratio: 1;
+  border: 1.5px solid #bdb9ac;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 17px;
+  color: #777468;
+}
+
+.stamp.filled {
+  background: #292a27;
+  border-color: #292a27;
+  color: #faf8f1;
+}
+
+.progress {
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.bar {
+  height: 7px;
+  background: #e5e1d5;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #292a27;
+  width: 0%;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.reward {
+  margin-top: 26px;
+  padding: 19px;
+  background: #eeeadc;
+  border-radius: 13px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.small {
+  font-size: 11px;
+  color: #858174;
+  text-align: center;
+  margin-top: 23px;
+}
+
+.panel {
+  background: #faf8f1;
+  border: 1px solid #e3dfd2;
+  border-radius: 18px;
+  padding: 24px;
+  margin-top: 20px;
+  box-shadow: 0 8px 25px #2525220d;
+}
+
+input,
+button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+input {
+  border: 1px solid #dedbd1;
+  background: white;
+  color: #292a27;
+  outline: none;
+}
+
+input:focus {
+  border-color: #777468;
+}
+
+button {
+  border: 0;
+  background: #292a27;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+button.secondary {
+  background: #e9e5d9;
+  color: #292a27;
+}
+
+.customer-row {
+  border-top: 1px solid #e3dfd2;
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}
+
+.customer-row button {
+  margin-top: 8px;
+}
+
+.hidden {
+  display: none;
+}
+
+.message {
+  font-size: 13px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  color: #625e51;
+}
   </style>
 </head>
 <body>
