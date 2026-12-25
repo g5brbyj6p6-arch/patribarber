@@ -1,1 +1,310 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patri Barber | Tarjeta de fidelidad</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: #252522;
+      color: #252522;
+      font-family: Arial, sans-serif;
+    }
+    .container { max-width: 460px; margin: 30px auto; }
+    .card {
+      background: #f1e4b9;
+      border-radius: 22px;
+      padding: 28px 22px;
+      box-shadow: 0 12px 35px #0005;
+    }
+    h1 { margin: 0; font-size: 30px; letter-spacing: 1px; }
+    .subtitle { margin: 7px 0 25px; color: #625e51; }
+    .customer { font-size: 22px; font-weight: bold; }
+    .member { font-size: 12px; color: #625e51; margin-top: 5px; }
+    .stamps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 28px 0;
+    }
+    .stamp {
+      aspect-ratio: 1;
+      border: 2px solid #252522;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 19px;
+    }
+    .stamp.filled { background: #252522; color: #f1e4b9; }
+    .progress { font-weight: bold; margin-bottom: 12px; }
+    .bar { height: 9px; background: #d3c69d; border-radius: 20px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #252522; width: 0%; }
+    .reward {
+      margin-top: 24px;
+      padding: 17px;
+      background: #fffdf6;
+      border-radius: 14px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .small { font-size: 12px; color: #625e51; text-align: center; margin-top: 20px; }
+    .panel {
+      background: #fffdf6;
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 20px;
+    }
+    input, button {
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    input { border: 1px solid #ccc; }
+    button {
+      border: 0;
+      background: #252522;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary { background: #e8dfc7; color: #252522; }
+    .customer-row {
+      border-top: 1px solid #ddd;
+      padding: 13px 0;
+      overflow-wrap: anywhere;
+    }
+    .customer-row button { margin-top: 7px; }
+    .hidden { display: none; }
+    .message { font-size: 13px; margin-top: 12px; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="cardView" class="hidden">
+      <div class="card">
+        <h1>PATRI BARBER</h1>
+        <div class="subtitle">TARJETA DE FIDELIDAD</div>
+        <div id="customerName" class="customer"></div>
+        <div id="memberId" class="member"></div>
+        <div id="stamps" class="stamps"></div>
+        <div id="progress" class="progress"></div>
+        <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+        <div id="reward" class="reward"></div>
+        <div class="small">Gracias por confiar en Patri Barber.</div>
+      </div>
+    </div>
+
+    <div id="adminView" class="hidden">
+      <div class="panel">
+        <h2>Panel de administración</h2>
+        <div id="loginForm">
+          <p>Inicia sesión para gestionar tus tarjetas.</p>
+          <input id="email" type="email" placeholder="Tu correo electrónico">
+          <input id="password" type="password" placeholder="Tu contraseña">
+          <button id="loginButton">Iniciar sesión</button>
+        </div>
+        <div id="adminPanel" class="hidden">
+          <h3>Añadir cliente</h3>
+          <input id="newName" type="text" placeholder="Nombre del cliente">
+          <button id="addCustomerButton">Crear tarjeta</button>
+          <div id="newCustomerMessage" class="message"></div>
+          <h3>Mis clientes</h3>
+          <div id="customerList">Cargando...</div>
+          <button id="logoutButton" class="secondary">Cerrar sesión</button>
+        </div>
+        <div id="adminMessage" class="message"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Introduce aquí tu Project URL y tu Publishable key de Supabase.
+    const SUPABASE_URL = "https://yokqlghutfvrsfnbbwfo.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_wkJzWzW_oeGMV3pTT72Gzw_GOGy3lbf";
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("card");
+
+    const cardView = document.getElementById("cardView");
+    const adminView = document.getElementById("adminView");
+
+    function showMessage(id, message) {
+      document.getElementById(id).textContent = message;
+    }
+
+    async function loadCard() {
+      cardView.classList.remove("hidden");
+      const { data, error } = await db.rpc("get_customer_card", {
+        p_token: token
+      });
+
+      if (error || !data || !data.length) {
+        cardView.innerHTML = '<div class="panel">No se ha encontrado esta tarjeta.</div>';
+        return;
+      }
+
+      const customer = data[0];
+      const stamps = customer.stamps;
+
+      document.getElementById("customerName").textContent = customer.display_name;
+      document.getElementById("memberId").textContent =
+        "CLIENTE PB-" + token.substring(0, 6).toUpperCase();
+
+      const stampContainer = document.getElementById("stamps");
+      for (let i = 1; i <= 10; i++) {
+        const stamp = document.createElement("div");
+        stamp.className = "stamp" + (i <= stamps ? " filled" : "");
+        stamp.textContent = i <= stamps ? "✓" : i;
+        stampContainer.appendChild(stamp);
+      }
+
+      document.getElementById("progress").textContent =
+        stamps + " de 10 sellos completados";
+      document.getElementById("barFill").style.width = (stamps * 10) + "%";
+
+      document.getElementById("reward").textContent =
+        stamps >= 10
+          ? "¡ENHORABUENA! 🎉 TU PRÓXIMO CORTE ES GRATIS"
+          : "Completa los 10 sellos y consigue un corte GRATIS.";
+    }
+
+    async function loadCustomers() {
+      const list = document.getElementById("customerList");
+      list.textContent = "Cargando clientes...";
+
+      const { data, error } = await db
+        .from("customers")
+        .select("id, display_name, card_token, stamps")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        list.textContent = "Error al cargar clientes: " + error.message;
+        return;
+      }
+
+      list.innerHTML = "";
+
+      if (!data.length) {
+        list.textContent = "Todavía no tienes clientes.";
+        return;
+      }
+
+      data.forEach(customer => {
+        const row = document.createElement("div");
+        row.className = "customer-row";
+
+        const name = document.createElement("strong");
+        name.textContent = customer.display_name;
+
+        const count = document.createElement("div");
+        count.textContent = customer.stamps + "/10 sellos";
+
+        const link = window.location.origin + window.location.pathname +
+          "?card=" + customer.card_token;
+
+        const copy = document.createElement("button");
+        copy.className = "secondary";
+        copy.textContent = "Copiar enlace de tarjeta";
+        copy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(link);
+            copy.textContent = "¡Enlace copiado!";
+          } catch {
+            prompt("Copia este enlace:", link);
+          }
+        };
+
+        const add = document.createElement("button");
+        add.textContent = "Añadir un sello";
+        add.disabled = customer.stamps >= 10;
+        add.onclick = async () => {
+          add.disabled = true;
+          const { error } = await db.rpc("admin_add_stamp", {
+            p_token: customer.card_token
+          });
+          if (error) {
+            alert("No se pudo añadir el sello: " + error.message);
+          }
+          await loadCustomers();
+        };
+
+        row.append(name, count, copy, add);
+        list.appendChild(row);
+      });
+    }
+
+    async function updateAdmin() {
+      const { data: { session } } = await db.auth.getSession();
+      document.getElementById("loginForm").classList.toggle("hidden", !!session);
+      document.getElementById("adminPanel").classList.toggle("hidden", !session);
+
+      if (session) await loadCustomers();
+    }
+
+    if (token) {
+      loadCard();
+    } else {
+      adminView.classList.remove("hidden");
+      updateAdmin();
+    }
+
+    document.getElementById("loginButton").onclick = async () => {
+      showMessage("adminMessage", "Iniciando sesión...");
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+
+      if (error) {
+        showMessage("adminMessage", "Error: " + error.message);
+      } else {
+        showMessage("adminMessage", "");
+        await updateAdmin();
+      }
+    };
+
+    document.getElementById("addCustomerButton").onclick = async () => {
+      const name = document.getElementById("newName").value.trim();
+
+      if (!name) {
+        showMessage("newCustomerMessage", "Escribe el nombre del cliente.");
+        return;
+      }
+
+      const { data, error } = await db.rpc("admin_add_customer", {
+        p_name: name
+      });
+
+      if (error) {
+        showMessage("newCustomerMessage", "Error: " + error.message);
+        return;
+      }
+
+      const customer = Array.isArray(data) ? data[0] : data;
+      const link = window.location.origin + window.location.pathname +
+        "?card=" + customer.card_token;
+
+      showMessage("newCustomerMessage",
+        "Tarjeta creada. Enlace del cliente: " + link);
+
+      document.getElementById("newName").value = "";
+      await loadCustomers();
+    };
+
+    document.getElementById("logoutButton").onclick = async () => {
+      await db.auth.signOut();
+      await updateAdmin();
+    };
+  </script>
+</body>
+</html>
