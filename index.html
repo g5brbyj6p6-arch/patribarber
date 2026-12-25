@@ -666,9 +666,10 @@ row.appendChild(deleteButton);
   await loadStats();
 }}
 
-    if (token) {
-      loadCard();
-    } 
+   if (token) {
+  document.getElementById("adminView").classList.add("hidden");
+  loadCard();
+}
     const registerMode = params.get("register");
 
 if (registerMode === "true") {
