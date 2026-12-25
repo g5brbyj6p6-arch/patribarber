@@ -784,9 +784,11 @@ deleteButton.onclick = async () => {
 
   if (!confirmDelete) return;
 
-  const { error } = await db.rpc("admin_delete_customer", {
-    p_customer_id: customer.id
-  });
+  const { data, error } = await db.functions.invoke("delete-customer", {
+  body: {
+    customerId: customer.id
+  }
+});
 
   if (error) {
     alert("Error al eliminar: " + error.message);
