@@ -520,6 +520,34 @@ redeem.onclick = async () => {
 };
 
 row.append(name, count, copy, add, redeem);
+    const deleteButton = document.createElement("button");
+deleteButton.textContent = "Eliminar tarjeta";
+deleteButton.className = "secondary";
+
+deleteButton.onclick = async () => {
+  const confirmDelete = confirm(
+    "¿Seguro que quieres eliminar la tarjeta de " + customer.display_name + "? Esta acción no se puede deshacer."
+  );
+
+  if (!confirmDelete) return;
+
+  const { error } = await db.rpc("admin_delete_customer", {
+    p_customer_id: customer.id
+  });
+
+  if (error) {
+    alert("Error al eliminar: " + error.message);
+    return;
+  }
+
+  await loadCustomers();
+  await loadActivityHistory();
+  await loadStats();
+
+  alert("Tarjeta eliminada correctamente.");
+};
+
+row.appendChild(deleteButton);
 
         list.appendChild(row);
       });
