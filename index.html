@@ -655,17 +655,19 @@ row.appendChild(deleteButton);
   document.getElementById("statRewards").textContent = stats.rewards_redeemed;
   document.getElementById("statReady").textContent = stats.customers_ready;
 }
-  auth.signInWithPassword({
-        email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
-      });
+  document.getElementById("loginButton").addEventListener("click", async () => {
+  const { data, error } = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value.trim(),
+    password: document.getElementById("password").value
+  });
 
-      if (error) {
-        showMessage("adminMessage", "Error: " + error.message);
-      } else {
-        showMessage("adminMessage", "");
-        await updateAdmin();
-      }; 
+  if (error) {
+    showMessage("adminMessage", "Error: " + error.message);
+  } else {
+    showMessage("adminMessage", "");
+    await updateAdmin();
+  }
+}); 
     
       async function updateAdmin() {
   const { data: { session } } = await db.auth.getSession();
