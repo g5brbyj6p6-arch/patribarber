@@ -472,34 +472,47 @@ button.secondary:hover {
       document.getElementById(id).textContent = message;
     }
 
-    async function registerCustomer() {
+    
+async function registerCustomer() {
   const name = document.getElementById("registerName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
   const message = document.getElementById("registerMessage");
   const button = document.getElementById("registerButton");
 
-  if (name.length < 2) {
+  if (name.length < 2 || name.length > 50) {
     message.textContent = "Escribe un nombre válido.";
     return;
   }
 
-  button.disabled = true;
-  message.textContent = "Creando tu tarjeta...";
+  if (!email || password.length < 6) {
+    message.textContent = "Introduce un correo y una contraseña de al menos 6 caracteres.";
+    return;
+  }
 
-  const { data, error } = await db.rpc("register_customer", {
-    p_name: name
+  button.disabled = true;
+  message.textContent = "Creando tu cuenta...";
+
+  const { data, error } = await db.auth.signUp({
+    email: email,
+    password: password,
+    options: {
+      data: {
+        display_name: name
+      }
+    }
   });
 
   button.disabled = false;
 
-  if (error || !data || !data.length) {
-    message.textContent = "No se pudo crear la tarjeta. Inténtalo de nuevo.";
+  if (error) {
+    message.textContent = error.message;
     return;
   }
 
-  const token = data[0].customer_token;
-
-  window.location.href = window.location.pathname + "?card=" + token;
+  message.textContent = "Cuenta creada. Revisa tu correo para confirmar el registro.";
 }
+
 
     async function loadCard() {
       cardView.classList.remove("hidden");
