@@ -655,7 +655,18 @@ row.appendChild(deleteButton);
   document.getElementById("statRewards").textContent = stats.rewards_redeemed;
   document.getElementById("statReady").textContent = stats.customers_ready;
 }
-    async function updateAdmin() {
+  auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+
+      if (error) {
+        showMessage("adminMessage", "Error: " + error.message);
+      } else {
+        showMessage("adminMessage", "");
+        await updateAdmin();
+      }
+    };  async function updateAdmin() {
       const { data: { session } } = await db.auth.getSession();
       document.getElementById("loginForm").classList.toggle("hidden", !!session);
       document.getElementById("adminPanel").classList.toggle("hidden", !session);
@@ -668,33 +679,21 @@ row.appendChild(deleteButton);
 
    if (token) {
   document.getElementById("adminView").classList.add("hidden");
+  document.getElementById("registerView").classList.add("hidden");
   loadCard();
-}
-    const registerMode = params.get("register");
 
-if (registerMode === "true") {
+} else if (registerMode === "true") {
   document.getElementById("registerView").classList.remove("hidden");
   document.getElementById("adminView").classList.add("hidden");
+
+} else {
+  document.getElementById("adminView").classList.remove("hidden");
+  updateAdmin();
 }
-    else {
-      adminView.classList.remove("hidden");
-      updateAdmin();
-    }
 
     document.getElementById("loginButton").onclick = async () => {
       showMessage("adminMessage", "Iniciando sesión...");
-      const { error } = await db.auth.signInWithPassword({
-        email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
-      });
-
-      if (error) {
-        showMessage("adminMessage", "Error: " + error.message);
-      } else {
-        showMessage("adminMessage", "");
-        await updateAdmin();
-      }
-    };
+      const { error } = await db.
 
     document.getElementById("addCustomerButton").onclick = async () => {
       const name = document.getElementById("newName").value.trim();
