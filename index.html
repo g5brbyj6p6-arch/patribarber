@@ -709,7 +709,7 @@ if (token) {
 
     document.getElementById("loginButton").onclick = async () => {
   showMessage("adminMessage", "Iniciando sesión...");
-}
+
   const { error } = await db.auth.signInWithPassword({
     email: document.getElementById("email").value.trim(),
     password: document.getElementById("password").value
