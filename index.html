@@ -313,6 +313,23 @@ button.secondary:hover {
 </head>
 <body>
   <div class="container">
+    
+<div id="homeView" class="hidden">
+  <div class="panel" style="text-align:center; padding:35px 20px;">
+    <h1 style="font-size:42px; letter-spacing:4px;">PB</h1>
+    <h2>PATRI BARBER</h2>
+    <p>Tu barbería, tu fidelidad.</p>
+
+    <button onclick="window.location.href='?access=client'">
+      MI TARJETA
+    </button>
+
+    <button onclick="window.location.href='?access=admin'">
+      ADMINISTRACIÓN
+    </button>
+  </div>
+</div>
+
     <div id="cardView" class="hidden">
       <div class="card">
         <div class="brand">@patribarberr <span>✂</span></div>
@@ -334,11 +351,23 @@ button.secondary:hover {
     <p>Regístrate y consigue tu tarjeta de fidelidad digital.</p>
 
     <input
-      id="registerName"
-      type="text"
-      placeholder="Escribe tu nombre"
-      maxlength="50"
-    >
+  id="registerName"
+  type="text"
+  placeholder="Escribe tu nombre"
+  maxlength="50"
+>
+
+<input
+  id="registerEmail"
+  type="email"
+  placeholder="Tu correo electrónico"
+>
+
+<input
+  id="registerPassword"
+  type="password"
+  placeholder="Crea una contraseña"
+>
 
     <button id="registerButton" onclick="registerCustomer()">
       Crear mi tarjeta
@@ -700,19 +729,31 @@ row.appendChild(deleteButton);
 
 const registerMode = params.get("register");
 
+
+const access = params.get("access");
+
 if (token) {
+  document.getElementById("homeView").classList.add("hidden");
   document.getElementById("adminView").classList.add("hidden");
   document.getElementById("registerView").classList.add("hidden");
   loadCard();
 
 } else if (registerMode === "true") {
+  document.getElementById("homeView").classList.add("hidden");
   document.getElementById("registerView").classList.remove("hidden");
   document.getElementById("adminView").classList.add("hidden");
 
-} else {
+} else if (access === "admin") {
+  document.getElementById("homeView").classList.add("hidden");
   document.getElementById("adminView").classList.remove("hidden");
   updateAdmin();
+
+} else {
+  document.getElementById("adminView").classList.add("hidden");
+  document.getElementById("registerView").classList.add("hidden");
+  document.getElementById("homeView").classList.remove("hidden");
 }
+
 
     document.getElementById("loginButton").onclick = async () => {
   showMessage("adminMessage", "Iniciando sesión...");
