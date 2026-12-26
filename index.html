@@ -1171,10 +1171,17 @@ deleteButton.onclick = async () => {
   }
 });
 
-  if (error) {
-    alert("Error al eliminar: " + error.message);
-    return;
-  }
+if (error) {
+  console.error("ERROR AL ELIMINAR:", error);
+  console.error("DETALLES:", error.context);
+
+  alert(
+    "Error al eliminar: " +
+    error.message +
+    "\n\nAbre F12 → Console para ver más detalles."
+  );
+  return;
+}
 
   await loadCustomers();
   await loadActivityHistory();
