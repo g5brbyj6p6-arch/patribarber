@@ -312,20 +312,28 @@ button.secondary:hover {
     .admin-navigation {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 14px;
   margin: 20px 0;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: #111;
-  padding: 10px 0;
+  padding: 0;
+  background: transparent;
+  position: static;
 }
 
 .admin-navigation button {
-  padding: 14px 8px;
-  border-radius: 10px;
+  min-height: 110px;
+  padding: 20px 10px;
+  border-radius: 16px;
+  border: 1px solid #444;
+  background: #1c1c1c;
+  color: white;
+  font-size: 15px;
   font-weight: bold;
-  font-size: 14px;
+  box-shadow: none;
+}
+
+.admin-navigation button:hover {
+  background: #292929;
+  border-color: #aaa;
 }
 
 .admin-section {
@@ -338,7 +346,7 @@ button.secondary:hover {
 
 @media (min-width: 700px) {
   .admin-navigation {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 }
   </style>
