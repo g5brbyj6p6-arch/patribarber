@@ -786,6 +786,61 @@ async function requestAppointment() {
     new Event("change")
   );
 }
+    async function loadMyAppointments() {
+  const container = document.getElementById("myAppointments");
+
+  if (!currentCustomerId) {
+    container.textContent = "No se ha identificado tu cuenta.";
+    return;
+  }
+
+  container.textContent = "Cargando tus reservas...";
+
+  const { data, error } = await db
+    .from("appointments")
+    .select("id, appointment_date, appointment_time, status")
+    .eq("customer_id", currentCustomerId)
+    .order("appointment_date", { ascending: true })
+    .order("appointment_time", { ascending: true });
+
+  if (error) {
+    container.textContent = "No se pudieron cargar tus reservas.";
+    return;
+  }
+
+  if (!data || !data.length) {
+    container.textContent = "Todavía no tienes ninguna reserva.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach((appointment) => {
+    const item = document.createElement("div");
+    item.className = "appointment-item";
+
+    const date = document.createElement("strong");
+    date.textContent = appointment.appointment_date;
+
+    const time = document.createElement("span");
+    time.textContent = appointment.appointment_time.substring(0, 5);
+
+    const status = document.createElement("p");
+
+    const labels = {
+      pending: "Pendiente de confirmación",
+      confirmed: "Confirmada",
+      rejected: "Rechazada",
+      cancelled: "Cancelada",
+      completed: "Completada"
+    };
+
+    status.textContent = labels[appointment.status] || appointment.status;
+
+    item.append(date, time, status);
+    container.appendChild(item);
+  });
+}
     
     async function loadCard() {
       cardView.classList.remove("hidden");
