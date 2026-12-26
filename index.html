@@ -1165,7 +1165,7 @@ deleteButton.onclick = async () => {
 
   if (!confirmDelete) return;
 
-  const { data, error } = await db.functions.invoke("delete-customer", {
+  const { data, error } = await db.functions.invoke("delete-customers", {
   body: {
     customerId: customer.id
   }
