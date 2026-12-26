@@ -468,6 +468,13 @@ button.secondary:hover {
   oninput="loadCustomers()"
 >
           <div id="customerList">Cargando...</div>
+          <div class="panel">
+  <h3>GESTIÓN DE CITAS</h3>
+  <p>Revisa las solicitudes y confirma o rechaza las reservas.</p>
+  <div id="adminAppointments">
+    Cargando citas...
+  </div>
+</div>
 
 <div class="panel">
   <h3>HISTORIAL DE ACTIVIDAD</h3>
@@ -782,6 +789,7 @@ async function requestAppointment() {
 
   message.textContent =
     "¡Solicitud enviada! Tu cita está pendiente de confirmación.";
+  await loadMyAppointments();
 
   document.getElementById("appointmentDate").dispatchEvent(
     new Event("change")
