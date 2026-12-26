@@ -742,6 +742,48 @@ function setupAppointmentDate() {
   });
 }
     
+async function requestAppointment() {
+  const date = document.getElementById("appointmentDate").value;
+  const time = document.getElementById("appointmentTime").value;
+  const message = document.getElementById("bookingMessage");
+
+  if (!currentCustomerId) {
+    message.textContent = "No se ha identificado tu cuenta.";
+    return;
+  }
+
+  if (!date || !time) {
+    message.textContent = "Selecciona una fecha y una hora.";
+    return;
+  }
+
+  const button = document.getElementById("bookAppointmentBtn");
+  button.disabled = true;
+  message.textContent = "Enviando solicitud...";
+
+  const { error } = await db.from("appointments").insert({
+    customer_id: currentCustomerId,
+    appointment_date: date,
+    appointment_time: time,
+    status: "pending"
+  });
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent =
+      "No se pudo solicitar la cita. Puede que esa hora ya esté ocupada.";
+    return;
+  }
+
+  message.textContent =
+    "¡Solicitud enviada! Tu cita está pendiente de confirmación.";
+
+  document.getElementById("appointmentDate").dispatchEvent(
+    new Event("change")
+  );
+}
+    
     async function loadCard() {
       cardView.classList.remove("hidden");
       const { data, error } = await db.rpc("get_customer_card", {
