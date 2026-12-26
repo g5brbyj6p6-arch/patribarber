@@ -309,6 +309,38 @@ button.secondary:hover {
   overflow-wrap: anywhere;
   color: #625e51;
 }
+    .admin-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #111;
+  padding: 10px 0;
+}
+
+.admin-navigation button {
+  padding: 14px 8px;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.admin-section {
+  margin-top: 15px;
+}
+
+.admin-section.hidden {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .admin-navigation {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
   </style>
 </head>
 <body>
@@ -456,6 +488,24 @@ button.secondary:hover {
           <button id="loginButton">Iniciar sesión</button>
         </div>
         <div id="adminPanel" class="hidden">
+          <div class="admin-navigation">
+  <button onclick="showAdminSection('customersSection')">
+    👥 Clientes
+  </button>
+
+  <button onclick="showAdminSection('appointmentsSection')">
+    📅 Citas
+  </button>
+
+  <button onclick="showAdminSection('earningsSection')">
+    💰 Ganancias
+  </button>
+
+  <button onclick="showAdminSection('statsSection')">
+    📊 Estadísticas
+  </button>
+</div>
+          <div id="customersSection" class="admin-section">
           <h3>Añadir cliente</h3>
           <input id="newName" type="text" placeholder="Nombre del cliente">
           <button id="addCustomerButton">Crear tarjeta</button>
@@ -468,7 +518,8 @@ button.secondary:hover {
   oninput="loadCustomers()"
 >
           <div id="customerList">Cargando...</div>
-          <div class="panel">
+            </div>
+          <div id="earningsSection" class="panel admin-section hidden">
   <h3>💰 MIS GANANCIAS</h3>
 
   <div class="stat-box">
@@ -491,7 +542,7 @@ button.secondary:hover {
     Cargando ingresos...
   </div>
 </div>
-          <div class="panel">
+          <div id="appointmentsSection" class="panel admin-section hidden">
   <h3>GESTIÓN DE CITAS</h3>
   <p>Revisa las solicitudes y confirma o rechaza las reservas.</p>
   <div id="adminAppointments">
@@ -499,7 +550,7 @@ button.secondary:hover {
   </div>
 </div>
 
-<div class="panel">
+<div id="statsSection" class="panel admin-section hidden">
   <h3>HISTORIAL DE ACTIVIDAD</h3>
   <div id="activityHistory">
     <p class="small">Cargando historial...</p>
@@ -1228,6 +1279,13 @@ row.appendChild(deleteButton);
     row.append(description, amount, date);
     historyElement.appendChild(row);
   });
+}
+    function showAdminSection(sectionId) {
+  document.querySelectorAll(".admin-section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  document.getElementById(sectionId).classList.remove("hidden");
 }
     async function loadAdminAppointments() {
   const container = document.getElementById("adminAppointments");
