@@ -639,6 +639,7 @@ if (customerIdError || !customerId) {
 }
 
 currentCustomerId = customerId;
+  await loadMyAppointments();
   const stamps = customer.stamps;
 
   document.getElementById("homeView").classList.add("hidden");
