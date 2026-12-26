@@ -460,27 +460,7 @@ button.secondary:hover {
     <div id="adminView" class="hidden">
       <div class="panel">
         <h2>Panel de administración</h2>
-        <div class="stats-grid">
-  <div class="stat-box">
-    <span>CLIENTES</span>
-    <strong id="statCustomers">0</strong>
-  </div>
-
-  <div class="stat-box">
-    <span>CORTES REGISTRADOS</span>
-    <strong id="statCuts">0</strong>
-  </div>
-
-  <div class="stat-box">
-    <span>PREMIOS CANJEADOS</span>
-    <strong id="statRewards">0</strong>
-  </div>
-
-  <div class="stat-box">
-    <span>PREMIOS DISPONIBLES</span>
-    <strong id="statReady">0</strong>
-  </div>
-</div>
+       
         <div id="loginForm">
           <p>Inicia sesión para gestionar tus tarjetas.</p>
           <input id="email" type="email" placeholder="Tu correo electrónico">
@@ -488,24 +468,31 @@ button.secondary:hover {
           <button id="loginButton">Iniciar sesión</button>
         </div>
         <div id="adminPanel" class="hidden">
-          <div class="admin-navigation">
-  <button onclick="showAdminSection('customersSection')">
-    👥 Clientes
-  </button>
+          <div id="adminHome">
+  <h3>¿QUÉ QUIERES GESTIONAR?</h3>
 
-  <button onclick="showAdminSection('appointmentsSection')">
-    📅 Citas
-  </button>
+  <div class="admin-navigation">
+    <button onclick="showAdminSection('customersSection')">
+      👥 CLIENTES
+    </button>
 
-  <button onclick="showAdminSection('earningsSection')">
-    💰 Ganancias
-  </button>
+    <button onclick="showAdminSection('appointmentsSection')">
+      📅 CITAS
+    </button>
 
-  <button onclick="showAdminSection('statsSection')">
-    📊 Estadísticas
-  </button>
+    <button onclick="showAdminSection('earningsSection')">
+      💰 GANANCIAS
+    </button>
+
+    <button onclick="showAdminSection('statsSection')">
+      📊 ESTADÍSTICAS
+    </button>
+  </div>
 </div>
-          <div id="customersSection" class="admin-section">
+          <div id="customersSection" class="admin-section hidden">
+            <button class="secondary" onclick="showAdminHome()">
+  ← VOLVER AL INICIO
+</button>
           <h3>Añadir cliente</h3>
           <input id="newName" type="text" placeholder="Nombre del cliente">
           <button id="addCustomerButton">Crear tarjeta</button>
@@ -520,6 +507,9 @@ button.secondary:hover {
           <div id="customerList">Cargando...</div>
             </div>
           <div id="earningsSection" class="panel admin-section hidden">
+            <button class="secondary" onclick="showAdminHome()">
+  ← VOLVER AL INICIO
+</button>
   <h3>💰 MIS GANANCIAS</h3>
 
   <div class="stat-box">
@@ -543,6 +533,9 @@ button.secondary:hover {
   </div>
 </div>
           <div id="appointmentsSection" class="panel admin-section hidden">
+            <button class="secondary" onclick="showAdminHome()">
+  ← VOLVER AL INICIO
+</button>
   <h3>GESTIÓN DE CITAS</h3>
   <p>Revisa las solicitudes y confirma o rechaza las reservas.</p>
   <div id="adminAppointments">
@@ -551,6 +544,30 @@ button.secondary:hover {
 </div>
 
 <div id="statsSection" class="panel admin-section hidden">
+  <button class="secondary" onclick="showAdminHome()">
+  ← VOLVER AL INICIO
+</button>
+   <div class="stats-grid">
+  <div class="stat-box">
+    <span>CLIENTES</span>
+    <strong id="statCustomers">0</strong>
+  </div>
+
+  <div class="stat-box">
+    <span>CORTES REGISTRADOS</span>
+    <strong id="statCuts">0</strong>
+  </div>
+
+  <div class="stat-box">
+    <span>PREMIOS CANJEADOS</span>
+    <strong id="statRewards">0</strong>
+  </div>
+
+  <div class="stat-box">
+    <span>PREMIOS DISPONIBLES</span>
+    <strong id="statReady">0</strong>
+  </div>
+</div>
   <h3>HISTORIAL DE ACTIVIDAD</h3>
   <div id="activityHistory">
     <p class="small">Cargando historial...</p>
@@ -1280,12 +1297,22 @@ row.appendChild(deleteButton);
     historyElement.appendChild(row);
   });
 }
-    function showAdminSection(sectionId) {
+   function showAdminSection(sectionId) {
+  document.getElementById("adminHome").classList.add("hidden");
+
   document.querySelectorAll(".admin-section").forEach(section => {
     section.classList.add("hidden");
   });
 
   document.getElementById(sectionId).classList.remove("hidden");
+}
+
+function showAdminHome() {
+  document.querySelectorAll(".admin-section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  document.getElementById("adminHome").classList.remove("hidden");
 }
     async function loadAdminAppointments() {
   const container = document.getElementById("adminAppointments");
