@@ -469,6 +469,29 @@ button.secondary:hover {
 >
           <div id="customerList">Cargando...</div>
           <div class="panel">
+  <h3>💰 MIS GANANCIAS</h3>
+
+  <div class="stat-box">
+    <span>GANANCIAS DE ESTE MES</span>
+    <strong id="earningsMonth">0,00 €</strong>
+  </div>
+
+  <div class="stat-box">
+    <span>GANANCIAS TOTALES</span>
+    <strong id="earningsTotal">0,00 €</strong>
+  </div>
+
+  <div class="stat-box">
+    <span>CORTES REGISTRADOS</span>
+    <strong id="earningsCuts">0</strong>
+  </div>
+
+  <h3>HISTORIAL DE INGRESOS</h3>
+  <div id="earningsHistory">
+    Cargando ingresos...
+  </div>
+</div>
+          <div class="panel">
   <h3>GESTIÓN DE CITAS</h3>
   <p>Revisa las solicitudes y confirma o rechaza las reservas.</p>
   <div id="adminAppointments">
@@ -973,13 +996,31 @@ data
 add.textContent = "Añadir un sello";
 add.disabled = customer.stamps >= 10;
 add.onclick = async () => {
-  add.disabled = true;
-  const { error } = await db.rpc("admin_add_stamp", {
-    p_token: customer.card_token
-  });
-  if (error) {
-    alert("No se pudo añadir el sello: " + error.message);
+  const input = prompt(
+    "¿Cuánto has cobrado por este corte? (En euros)",
+    "7"
+  );
+
+  if (input === null) return;
+
+  const amount = Number(input.replace(",", "."));
+
+  if (!Number.isFinite(amount) || amount < 0) {
+    alert("Introduce un importe válido.");
+    return;
   }
+
+  add.disabled = true;
+
+  const { error } = await db.rpc("admin_add_stamp", {
+    p_token: customer.card_token,
+    p_amount: amount
+  });
+
+  if (error) {
+    alert("No se pudo registrar el corte: " + error.message);
+  }
+
   await loadCustomers();
   await loadStats();
 };
@@ -1119,6 +1160,74 @@ row.appendChild(deleteButton);
   }
 }); 
 
+    async function loadEarnings() {
+  const monthElement = document.getElementById("earningsMonth");
+  const totalElement = document.getElementById("earningsTotal");
+  const cutsElement = document.getElementById("earningsCuts");
+  const historyElement = document.getElementById("earningsHistory");
+
+  const { data, error } = await db
+    .from("barber_earnings")
+    .select("amount, description, recorded_at")
+    .order("recorded_at", { ascending: false });
+
+  if (error) {
+    historyElement.textContent = "Error al cargar las ganancias: " + error.message;
+    return;
+  }
+
+  const earnings = data || [];
+
+  const now = new Date();
+
+  const thisMonth = earnings.filter(item => {
+    const date = new Date(item.recorded_at);
+
+    return date.getMonth() === now.getMonth() &&
+           date.getFullYear() === now.getFullYear();
+  });
+
+  const total = earnings.reduce(
+    (sum, item) => sum + Number(item.amount), 0
+  );
+
+  const monthTotal = thisMonth.reduce(
+    (sum, item) => sum + Number(item.amount), 0
+  );
+
+  const euro = value => value.toLocaleString("es-ES", {
+    style: "currency",
+    currency: "EUR"
+  });
+
+  monthElement.textContent = euro(monthTotal);
+  totalElement.textContent = euro(total);
+  cutsElement.textContent = earnings.length;
+
+  historyElement.innerHTML = "";
+
+  if (!earnings.length) {
+    historyElement.textContent = "Todavía no hay ingresos registrados.";
+    return;
+  }
+
+  earnings.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "appointment-item";
+
+    const description = document.createElement("strong");
+    description.textContent = item.description;
+
+    const amount = document.createElement("p");
+    amount.textContent = euro(Number(item.amount));
+
+    const date = document.createElement("small");
+    date.textContent = new Date(item.recorded_at).toLocaleString("es-ES");
+
+    row.append(description, amount, date);
+    historyElement.appendChild(row);
+  });
+}
     async function loadAdminAppointments() {
   const container = document.getElementById("adminAppointments");
 
@@ -1216,6 +1325,7 @@ container.appendChild(item);
     await loadActivityHistory();
     await loadStats();
     await loadAdminAppointments();
+    await loadEarnings();
   }
 }
 
