@@ -847,6 +847,37 @@ async function requestAppointment() {
     status.textContent = labels[appointment.status] || appointment.status;
 
     item.append(date, time, status);
+
+if (
+  appointment.status === "pending" ||
+  appointment.status === "confirmed"
+) {
+  const cancelButton = document.createElement("button");
+  cancelButton.textContent = "CANCELAR CITA";
+  cancelButton.className = "secondary";
+
+  cancelButton.onclick = async () => {
+    if (!confirm("¿Seguro que quieres cancelar esta cita?")) {
+      return;
+    }
+
+    cancelButton.disabled = true;
+
+    const { error } = await db.rpc("cancel_my_appointment", {
+      p_appointment_id: appointment.id
+    });
+
+    if (error) {
+      alert("No se pudo cancelar la cita: " + error.message);
+      cancelButton.disabled = false;
+      return;
+    }
+
+    await loadMyAppointments();
+  };
+
+  item.appendChild(cancelButton);
+}
     container.appendChild(item);
   });
 }
