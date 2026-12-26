@@ -1130,8 +1130,48 @@ row.appendChild(deleteButton);
 
     status.textContent = labels[appointment.status] || appointment.status;
 
-    item.append(name, date, status);
-    container.appendChild(item);
+item.append(name, date, status);
+
+if (appointment.status === "pending") {
+  const confirmButton = document.createElement("button");
+  confirmButton.textContent = "CONFIRMAR";
+
+  confirmButton.onclick = async () => {
+    const { error } = await db.rpc("admin_update_appointment", {
+      p_appointment_id: appointment.id,
+      p_status: "confirmed"
+    });
+
+    if (error) {
+      alert("Error al confirmar: " + error.message);
+      return;
+    }
+
+    await loadAdminAppointments();
+  };
+
+  const rejectButton = document.createElement("button");
+  rejectButton.textContent = "RECHAZAR";
+  rejectButton.className = "secondary";
+
+  rejectButton.onclick = async () => {
+    const { error } = await db.rpc("admin_update_appointment", {
+      p_appointment_id: appointment.id,
+      p_status: "rejected"
+    });
+
+    if (error) {
+      alert("Error al rechazar: " + error.message);
+      return;
+    }
+
+    await loadAdminAppointments();
+  };
+
+  item.append(confirmButton, rejectButton);
+}
+
+container.appendChild(item);
   });
 }
       async function updateAdmin() {
@@ -1144,6 +1184,7 @@ row.appendChild(deleteButton);
     await loadCustomers();
     await loadActivityHistory();
     await loadStats();
+    await loadAdminAppointments();
   }
 }
 
