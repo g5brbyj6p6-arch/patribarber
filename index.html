@@ -1087,7 +1087,53 @@ row.appendChild(deleteButton);
     await updateAdmin();
   }
 }); 
-    
+
+    async function loadAdminAppointments() {
+  const container = document.getElementById("adminAppointments");
+
+  container.textContent = "Cargando citas...";
+
+  const { data, error } = await db.rpc("admin_get_appointments");
+
+  if (error) {
+    container.textContent = "Error al cargar las citas: " + error.message;
+    return;
+  }
+
+  if (!data || !data.length) {
+    container.textContent = "Todavía no hay solicitudes de citas.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach((appointment) => {
+    const item = document.createElement("div");
+    item.className = "appointment-item";
+
+    const name = document.createElement("strong");
+    name.textContent = appointment.customer_name;
+
+    const date = document.createElement("p");
+    date.textContent =
+      appointment.appointment_date + " · " +
+      appointment.appointment_time.substring(0, 5);
+
+    const status = document.createElement("p");
+    const labels = {
+      pending: "Pendiente",
+      confirmed: "Confirmada",
+      rejected: "Rechazada",
+      cancelled: "Cancelada",
+      completed: "Completada"
+    };
+
+    status.textContent = labels[appointment.status] || appointment.status;
+
+    item.append(name, date, status);
+    container.appendChild(item);
+  });
+}
       async function updateAdmin() {
   const { data: { session } } = await db.auth.getSession();
 
