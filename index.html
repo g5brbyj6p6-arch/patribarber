@@ -629,6 +629,16 @@ async function loadMyCard() {
   }
 
   const customer = data[0];
+  const { data: customerId, error: customerIdError } =
+  await db.rpc("get_my_customer_id");
+
+if (customerIdError || !customerId) {
+  document.getElementById("bookingMessage").textContent =
+    "No se pudo identificar tu cuenta. Contacta con Patri Barber.";
+  return;
+}
+
+currentCustomerId = customerId;
   const stamps = customer.stamps;
 
   document.getElementById("homeView").classList.add("hidden");
@@ -636,6 +646,7 @@ async function loadMyCard() {
   document.getElementById("registerView").classList.add("hidden");
 
   cardView.classList.remove("hidden");
+  setupAppointmentDate();
 
   document.getElementById("customerName").textContent =
     customer.display_name;
