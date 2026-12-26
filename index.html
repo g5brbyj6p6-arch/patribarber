@@ -355,20 +355,44 @@ button.secondary:hover {
 </div>
 
 
-    <div id="cardView" class="hidden">
-      <div class="card">
-        <div class="brand">@patribarberr <span>✂</span></div>
-        <h1>PATRICIO XU</h1>
-        <div class="subtitle">TARJETA DE FIDELIDAD</div>
-        <div id="customerName" class="customer"></div>
-        <div id="memberId" class="member"></div>
-        <div id="stamps" class="stamps"></div>
-        <div id="progress" class="progress"></div>
-        <div class="bar"><div id="barFill" class="bar-fill"></div></div>
-        <div id="reward" class="reward"></div>
-        <div class="small">Gracias por confiar en el proceso.</div>
-      </div>
+   <div id="cardView" class="hidden">
+  <div class="card">
+    <div class="brand">@patribarberr <span>✂</span></div>
+    <h1>PATRICIO XU</h1>
+    <div class="subtitle">TARJETA DE FIDELIDAD</div>
+    <div id="customerName" class="customer"></div>
+    <div id="memberId" class="member"></div>
+    <div id="stamps" class="stamps"></div>
+    <div id="progress" class="progress"></div>
+    <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+    <div id="reward" class="reward"></div>
+    <div class="small">Gracias por confiar en el proceso.</div>
+  </div>
+
+  <div class="panel" id="bookingPanel">
+    <h2>RESERVAR CITA</h2>
+    <p>Elige el día y la hora que prefieras.</p>
+
+    <label for="appointmentDate">Fecha</label>
+    <input type="date" id="appointmentDate">
+
+    <label for="appointmentTime">Hora</label>
+    <select id="appointmentTime">
+      <option value="">Primero selecciona una fecha</option>
+    </select>
+
+    <button id="bookAppointmentBtn" type="button">
+      SOLICITAR CITA
+    </button>
+
+    <p id="bookingMessage"></p>
+
+    <h2>MIS RESERVAS</h2>
+    <div id="myAppointments">
+      Cargando tus reservas...
     </div>
+  </div>
+</div>
 
     <div id="registerView" class="hidden">
   <div class="panel">
@@ -646,6 +670,65 @@ async function loadMyCard() {
     "unlocked",
     stamps >= 10
   );
+}
+    let currentCustomerId = null;
+
+function setupAppointmentDate() {
+  const dateInput = document.getElementById("appointmentDate");
+  const timeSelect = document.getElementById("appointmentTime");
+
+  const today = new Date();
+  const maxDate = new Date();
+  maxDate.setDate(today.getDate() + 30);
+
+  const formatDate = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
+  dateInput.min = formatDate(today);
+  dateInput.max = formatDate(maxDate);
+
+  dateInput.addEventListener("change", async () => {
+    timeSelect.innerHTML = '<option value="">Cargando horarios...</option>';
+
+    if (!dateInput.value) {
+      timeSelect.innerHTML =
+        '<option value="">Primero selecciona una fecha</option>';
+      return;
+    }
+
+    const { data, error } = await db.rpc(
+      "get_available_appointment_slots",
+      { p_date: dateInput.value }
+    );
+
+    timeSelect.innerHTML = "";
+
+    if (error) {
+      timeSelect.innerHTML =
+        '<option value="">No se pudieron cargar los horarios</option>';
+      return;
+    }
+
+    if (!data || !data.length) {
+      timeSelect.innerHTML =
+        '<option value="">No hay horas disponibles</option>';
+      return;
+    }
+
+    timeSelect.innerHTML =
+      '<option value="">Selecciona una hora</option>';
+
+    data.forEach((slot) => {
+      const option = document.createElement("option");
+      option.value = slot.slot_time;
+      option.textContent = slot.slot_time.substring(0, 5);
+      timeSelect.appendChild(option);
+    });
+  });
 }
     
     async function loadCard() {
