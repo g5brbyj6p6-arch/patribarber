@@ -286,17 +286,45 @@ button.secondary:hover {
   background: #ded8c9;
 }
 
-.customer-row {
-  border-top: 1px solid #e3dfd2;
-  padding: 20px 0;
-  overflow-wrap: anywhere;
+.customer-card {
+  background: #f5f2e9;
+  border: 1px solid #ded8c9;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 14px 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.06);
 }
 
-.customer-row button {
-  margin-top: 8px;
+.customer-card strong {
+  font-size: 19px;
+  color: #292a27;
+}
+
+    .customer-stamps {
+  display: inline-block;
+  background: #292a27;
+  color: #ffffff !important;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  width: fit-content;
+  margin: 4px 0;
+}
+
+.customer-card div {
+  color: #625e51;
+  font-size: 14px;
+}
+
+.customer-card button {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 9px;
+  margin-top: 3px;
 }
 
 .hidden {
@@ -1045,13 +1073,14 @@ data
   .filter(customer => customer.display_name.toLowerCase().includes(searchTerm))
   .forEach(customer => {
         const row = document.createElement("div");
-        row.className = "customer-row";
+        row.className = "customer-card";
 
         const name = document.createElement("strong");
         name.textContent = customer.display_name;
 
         const count = document.createElement("div");
-        count.textContent = customer.stamps + "/10 sellos";
+        count.className = "customer-stamps";
+count.textContent = "✂ " + customer.stamps + " / 10 sellos";
 
         const link = window.location.origin + window.location.pathname +
           "?card=" + customer.card_token;
